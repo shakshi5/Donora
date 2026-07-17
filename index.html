@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donora — Interactive Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E0293D;
+  --red-dark:#B81B2C;
+  --red-light:#FDEBEE;
+  --white:#FFFFFF;
+  --gray-50:#F6F5F7;
+  --gray-100:#EDEBEF;
+  --gray-300:#D6D3DA;
+  --gray-400:#9B98A3;
+  --gray-600:#6C6975;
+  --ink:#2B2A2F;
+  --green:#2E9E5B;
+  --green-bg:#E7F5EC;
+  --amber:#C97A17;
+  --amber-bg:#FBF0DF;
+  --radius-sm:10px;
+  --radius-md:16px;
+  --radius-lg:22px;
+  --shadow:0 8px 24px rgba(43,42,47,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;
+}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--white);
+  color:var(--ink);
+  margin:0;
+  padding:0;
+}
+h1,h2,h3,.display{font-family:'Poppins',sans-serif;}
+.device{
+  width:100vw;
+  height:100vh;
+  background:var(--white);
+  border-radius:0;
+  border:none;
+  position:relative;
+  overflow:hidden;
+  box-shadow:none;
+}
+.screens{position:absolute;inset:0;}
+.screen{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  background:var(--white);
+  opacity:0;pointer-events:none;
+  transition:opacity .22s ease;
+}
+.screen.active{opacity:1;pointer-events:auto;}
+.topbar{
+  padding:28px 20px 14px;
+  display:flex;align-items:center;gap:12px;
+  flex-shrink:0;
+}
+.topbar h2{font-size:18px;font-weight:600;}
+.backbtn{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--gray-50);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;border:none;
+}
+.backbtn svg{width:16px;height:16px;}
+.content{
+  flex:1;overflow-y:auto;
+  padding:4px 20px 110px;
+}
+.content::-webkit-scrollbar{display:none;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;}
+.btn-primary{
+  width:100%;
+  background:var(--red);
+  color:var(--white);
+  font-weight:600;
+  font-size:15px;
+  padding:15px;
+  border-radius:var(--radius-sm);
+  transition:background .15s;
+}
+.btn-primary:active{background:var(--red-dark);}
+.btn-secondary{
+  width:100%;
+  background:var(--white);
+  border:1.5px solid var(--gray-300);
+  color:var(--ink);
+  font-weight:600;
+  font-size:15px;
+  padding:14px;
+  border-radius:var(--radius-sm);
+}
+.card{
+  background:var(--white);
+  border:1px solid var(--gray-100);
+  border-radius:var(--radius-md);
+  padding:16px;
+  box-shadow:var(--shadow);
+}
+.badge{
+  display:inline-flex;align-items:center;
+  font-size:11px;font-weight:600;
+  padding:4px 10px;border-radius:20px;
+}
+.badge-red{background:var(--red-light);color:var(--red-dark);}
+.badge-green{background:var(--green-bg);color:var(--green);}
+.badge-amber{background:var(--amber-bg);color:var(--amber);}
+.icon-circle{
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+input,select{
+  width:100%;
+  font-family:'Inter',sans-serif;
+  font-size:14px;
+  padding:13px 14px;
+  border:1.5px solid var(--gray-300);
+  border-radius:var(--radius-sm);
+  background:var(--gray-50);
+  color:var(--ink);
+}
+input:focus,select:focus{outline:none;border-color:var(--red);}
+label.field-label{
+  font-size:12px;font-weight:600;color:var(--gray-600);
+  margin-bottom:6px;display:block;
+}
+.field{margin-bottom:16px;}
+.chip{
+  padding:9px 16px;border-radius:20px;
+  border:1.5px solid var(--gray-300);
+  font-size:13px;font-weight:600;
+  color:var(--ink);
+}
+.chip.selected{background:var(--red);border-color:var(--red);color:var(--white);}
+.tabbar{
+  position:absolute;bottom:0;left:0;right:0;
+  height:78px;background:var(--white);
+  border-top:1px solid var(--gray-100);
+  display:flex;align-items:flex-start;padding-top:10px;
+  z-index:40;
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  color:var(--gray-400);font-size:10px;font-weight:600;
+}
+.tab svg{width:22px;height:22px;}
+.tab.active{color:var(--red);}
+.fab{
+  position:absolute;bottom:58px;left:50%;transform:translateX(-50%);
+  width:58px;height:58px;border-radius:50%;
+  background:var(--red);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 18px rgba(224,41,61,0.45);
+  z-index:41;border:4px solid var(--white);
+}
+.fab svg{width:24px;height:24px;}
+.section-title{
+  font-size:15px;font-weight:600;margin:22px 0 12px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.section-title span.link{font-size:12px;font-weight:600;color:var(--red);}
+.avatar{
+  width:52px;height:52px;border-radius:50%;
+  background:var(--red-light);color:var(--red-dark);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:16px;flex-shrink:0;
+}
+.divider{height:1px;background:var(--gray-100);margin:16px 0;}
+.stat-box{
+  background:var(--gray-50);border-radius:var(--radius-md);
+  padding:16px;text-align:center;
+}
+.stat-num{font-family:'Poppins',sans-serif;font-size:22px;font-weight:700;color:var(--red);}
+.stat-label{font-size:11px;color:var(--gray-600);font-weight:500;margin-top:2px;}
+.pulse-line{width:100%;height:40px;}
+</style>
+</head>
+<body>
+
+<div class="device">
+  <div class="screens">
+
+    <!-- SPLASH -->
+    <section class="screen active" id="scr-splash">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--red);">
+        <div style="width:78px;height:78px;border-radius:24px;background:var(--white);display:flex;align-items:center;justify-content:center;">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path d="M12 2C12 2 5 10.5 5 15a7 7 0 0 0 14 0c0-4.5-7-13-7-13Z" fill="#E0293D"/></svg>
+        </div>
+        <div style="text-align:center;">
+          <h1 style="color:var(--white);font-size:26px;">Donora</h1>
+          <p style="color:var(--red-light);font-size:13px;margin-top:4px;">Donate Blood. Save Life.</p>
+        </div>
+        <svg class="pulse-line" viewBox="0 0 300 40"><polyline points="0,20 60,20 75,5 90,35 105,20 300,20" fill="none" stroke="#FDEBEE" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <button class="btn-secondary" style="width:auto;padding:12px 28px;background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);color:var(--white);margin-top:10px;" onclick="nav('scr-onboarding')">Continue</button>
+      </div>
+    </section>
+
+    <!-- ONBOARDING -->
+    <section class="screen" id="scr-onboarding">
+      <div style="display:flex;justify-content:flex-end;padding:28px 20px 0;">
+        <button style="font-size:13px;font-weight:600;color:var(--gray-600);" onclick="nav('scr-login')">Skip</button>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px;text-align:center;gap:18px;">
+        <div style="width:150px;height:150px;border-radius:50%;background:var(--red-light);display:flex;align-items:center;justify-content:center;">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9Z" fill="#E0293D"/></svg>
+        </div>
+        <h2 style="font-size:20px;">One request away from saving a life</h2>
+        <p style="font-size:13px;color:var(--gray-600);line-height:1.6;">Donora connects verified donors, hospitals, and blood banks in one trusted place — no more scattered phone calls.</p>
+      </div>
+      <div style="padding:0 20px 40px;">
+        <div style="display:flex;gap:6px;justify-content:center;margin-bottom:20px;">
+          <div style="width:20px;height:6px;border-radius:4px;background:var(--red);"></div>
+          <div style="width:6px;height:6px;border-radius:4px;background:var(--gray-300);"></div>
+          <div style="width:6px;height:6px;border-radius:4px;background:var(--gray-300);"></div>
+        </div>
+        <button class="btn-primary" onclick="nav('scr-login')">Get started</button>
+      </div>
+    </section>
+
+    <!-- LOGIN -->
+    <section class="screen" id="scr-login">
+      <div class="content" style="padding-top:70px;">
+        <h1 style="font-size:24px;">Welcome back</h1>
+        <p style="font-size:13px;color:var(--gray-600);margin-top:6px;margin-bottom:28px;">Log in to continue saving lives.</p>
+        <div class="field"><label class="field-label">Phone number or email</label><input placeholder="you@example.com"></div>
+        <div class="field"><label class="field-label">Password</label><input type="password" placeholder="••••••••"></div>
+        <div style="text-align:right;margin-bottom:22px;"><span style="font-size:12px;font-weight:600;color:var(--red);">Forgot password?</span></div>
+        <button class="btn-primary" onclick="nav('scr-home')">Log in</button>
+        <p style="text-align:center;font-size:12px;color:var(--gray-600);margin-top:18px;">New here? <span style="color:var(--red);font-weight:600;">Create an account</span></p>
+      </div>
+    </section>
+
+    <!-- HOME -->
+    <section class="screen" id="scr-home">
+      <div class="topbar" style="justify-content:space-between;">
+        <div>
+          <p style="font-size:12px;color:var(--gray-600);">Good morning,</p>
+          <h2>Rahul</h2>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="backbtn"><svg viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="#2B2A2F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="avatar" style="width:34px;height:34px;font-size:12px;">R</div>
+        </div>
+      </div>
+      <div class="content">
+        <div class="card" style="background:var(--red-light);border:none;box-shadow:none;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <p style="font-size:12px;color:var(--red-dark);font-weight:600;">Your status</p>
+            <p style="font-size:15px;font-weight:700;margin-top:2px;">Available to donate</p>
+          </div>
+          <div style="width:44px;height:24px;background:var(--red);border-radius:14px;position:relative;"><div style="width:18px;height:18px;background:var(--white);border-radius:50%;position:absolute;right:3px;top:3px;"></div></div>
+        </div>
+
+        <div class="section-title" style="margin-top:20px;">Quick access</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+          <div class="card" style="text-align:center;padding:14px 8px;" onclick="nav('scr-search')">
+            <div class="icon-circle" style="background:var(--red-light);margin:0 auto 8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#B81B2C" stroke-width="1.8"/><path d="M21 21l-4.3-4.3" stroke="#B81B2C" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <p style="font-size:11px;font-weight:600;">Find blood</p>
+          </div>
+          <div class="card" style="text-align:center;padding:14px 8px;">
+            <div class="icon-circle" style="background:var(--red-light);margin:0 auto 8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9Z" fill="#B81B2C"/></svg></div>
+            <p style="font-size:11px;font-weight:600;">Become donor</p>
+          </div>
+          <div class="card" style="text-align:center;padding:14px 8px;" onclick="nav('scr-camps')">
+            <div class="icon-circle" style="background:var(--red-light);margin:0 auto 8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="15" rx="2" stroke="#B81B2C" stroke-width="1.8"/><path d="M4 9h16M8 3v4M16 3v4" stroke="#B81B2C" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <p style="font-size:11px;font-weight:600;">Camps</p>
+          </div>
+          <div class="card" style="text-align:center;padding:14px 8px;" onclick="nav('scr-banks')">
+            <div class="icon-circle" style="background:var(--red-light);margin:0 auto 8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2 3 7v3c0 5.5 3.8 10.5 9 12 5.2-1.5 9-6.5 9-12V7l-9-5Z" stroke="#B81B2C" stroke-width="1.8"/></svg></div>
+            <p style="font-size:11px;font-weight:600;">Blood banks</p>
+          </div>
+          <div class="card" style="text-align:center;padding:14px 8px;" onclick="nav('scr-emergency', true)">
+            <div class="icon-circle" style="background:var(--red-light);margin:0 auto 8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="#B81B2C" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <p style="font-size:11px;font-weight:600;">Emergency</p>
+          </div>
+          <div class="card" style="text-align:center;padding:14px 8px;" onclick="nav('scr-rewards')">
+            <div class="icon-circle" style="background:var(--red-light);margin:0 auto 8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm-3 2-1 5 4-2 4 2-1-5" stroke="#B81B2C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <p style="font-size:11px;font-weight:600;">Rewards</p>
+          </div>
+        </div>
+
+        <div class="section-title">Nearby emergencies <span class="link">See all</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-red">Critical</span><span style="font-size:12px;color:var(--gray-600);">1.2 km away</span></div>
+              <p style="font-weight:600;font-size:14px;margin-top:6px;">O- needed · City Hospital</p>
+            </div>
+            <button class="btn-primary" style="width:auto;padding:9px 16px;font-size:12px;">Respond</button>
+          </div>
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-amber">Moderate</span><span style="font-size:12px;color:var(--gray-600);">3.4 km away</span></div>
+              <p style="font-weight:600;font-size:14px;margin-top:6px;">B+ needed · Sunrise Clinic</p>
+            </div>
+            <button class="btn-primary" style="width:auto;padding:9px 16px;font-size:12px;">Respond</button>
+          </div>
+        </div>
+
+        <div class="section-title">Upcoming camps <span class="link" onclick="nav('scr-camps')">See all</span></div>
+        <div class="card" onclick="nav('scr-campdetail', true)">
+          <div style="display:flex;gap:12px;">
+            <div style="width:48px;height:48px;background:var(--red);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--white);flex-shrink:0;">
+              <span style="font-size:15px;font-weight:700;line-height:1;">24</span><span style="font-size:9px;">AUG</span>
+            </div>
+            <div>
+              <p style="font-weight:600;font-size:14px;">City Community Blood Drive</p>
+              <p style="font-size:12px;color:var(--gray-600);margin-top:2px;">Ramesh NGO · Town Hall Grounds</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="fab" onclick="nav('scr-emergency', true)"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <nav class="tabbar" id="tabbar"></nav>
+    </section>
+
+    <!-- SEARCH -->
+    <section class="screen" id="scr-search">
+      <div class="topbar"><h2>Find blood</h2></div>
+      <div class="content">
+        <div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;">
+          <span class="chip selected">All groups</span>
+          <span class="chip">O+</span>
+          <span class="chip">O-</span>
+          <span class="chip">A+</span>
+          <span class="chip">B+</span>
+        </div>
+        <div class="card" style="display:flex;gap:10px;margin-bottom:16px;">
+          <input placeholder="City or area" style="border:none;background:none;padding:0;">
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:16px;">
+          <span class="chip selected" style="font-size:11px;padding:7px 12px;">Available now</span>
+          <span class="chip" style="font-size:11px;padding:7px 12px;">Within 5 km</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card" style="display:flex;gap:12px;align-items:center;" onclick="nav('scr-donor', true)">
+            <div class="avatar">AK</div>
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;"><p style="font-weight:600;font-size:14px;">Amit Kumar</p><span class="badge badge-red">O+</span></div>
+              <p style="font-size:12px;color:var(--gray-600);margin-top:3px;">2.1 km · Last donated 4 months ago</p>
+            </div>
+          </div>
+          <div class="card" style="display:flex;gap:12px;align-items:center;" onclick="nav('scr-donor', true)">
+            <div class="avatar">SP</div>
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;"><p style="font-weight:600;font-size:14px;">Sneha Patil</p><span class="badge badge-red">O+</span></div>
+              <p style="font-size:12px;color:var(--gray-600);margin-top:3px;">3.6 km · Last donated 6 months ago</p>
+            </div>
+          </div>
+          <div class="card" style="display:flex;gap:12px;align-items:center;" onclick="nav('scr-donor', true)">
+            <div class="avatar">RV</div>
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;"><p style="font-weight:600;font-size:14px;">Rohit Verma</p><span class="badge badge-red">O+</span></div>
+              <p style="font-size:12px;color:var(--gray-600);margin-top:3px;">4.8 km · Last donated 3 months ago</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <nav class="tabbar" id="tabbar2"></nav>
+    </section>
+
+    <!-- DONOR PROFILE -->
+    <section class="screen" id="scr-donor">
+      <div class="topbar"><button class="backbtn" onclick="goBack()"><svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#2B2A2F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Donor profile</h2></div>
+      <div class="content">
+        <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 0 18px;">
+          <div class="avatar" style="width:72px;height:72px;font-size:22px;margin-bottom:10px;">AK</div>
+          <h2 style="font-size:18px;">Amit Kumar</h2>
+          <span class="badge badge-green" style="margin-top:6px;">Available</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px;">
+          <div class="stat-box"><div class="stat-num">O+</div><div class="stat-label">Blood group</div></div>
+          <div class="stat-box"><div class="stat-num">12</div><div class="stat-label">Donations</div></div>
+          <div class="stat-box"><div class="stat-num">Gold</div><div class="stat-label">Donor level</div></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:20px;">
+          <button class="btn-primary" style="display:flex;align-items:center;justify-content:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 2 .7 3a2 2 0 0 1-.4 2.1L8 10.5a16 16 0 0 0 6 6l1.7-1.4a2 2 0 0 1 2.1-.4c1 .4 2 .6 3 .7a2 2 0 0 1 1.7 2Z"/></svg>Call</button>
+          <button class="btn-secondary" style="display:flex;align-items:center;justify-content:center;gap:6px;">Message</button>
+        </div>
+        <div class="section-title">Donation history</div>
+        <div class="card" style="margin-bottom:8px;"><p style="font-size:13px;font-weight:600;">City Hospital Camp</p><p style="font-size:12px;color:var(--gray-600);">March 2026 · Verified</p></div>
+        <div class="card"><p style="font-size:13px;font-weight:600;">Community Blood Drive</p><p style="font-size:12px;color:var(--gray-600);">Nov 2025 · Verified</p></div>
+      </div>
+    </section>
+
+    <!-- EMERGENCY REQUEST -->
+    <section class="screen" id="scr-emergency">
+      <div class="topbar"><button class="backbtn" onclick="goBack()"><svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#2B2A2F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Emergency request</h2></div>
+      <div class="content">
+        <div class="field">
+          <label class="field-label">Blood group needed</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="chip">A+</span><span class="chip selected">O-</span><span class="chip">B+</span><span class="chip">AB+</span>
+          </div>
+        </div>
+        <div class="field"><label class="field-label">Hospital name</label><input placeholder="e.g. City General Hospital"></div>
+        <div class="field"><label class="field-label">Patient name</label><input placeholder="Patient's full name"></div>
+        <div class="field"><label class="field-label">Units required</label><input placeholder="2" style="width:100px;"></div>
+        <div class="field">
+          <label class="field-label">Urgency</label>
+          <div style="display:flex;gap:8px;">
+            <span class="chip" style="font-size:12px;">Low</span>
+            <span class="chip" style="font-size:12px;">Moderate</span>
+            <span class="chip selected" style="font-size:12px;background:var(--red);border-color:var(--red);">Critical</span>
+          </div>
+        </div>
+        <div class="field"><label class="field-label">Location</label><input placeholder="Area or hospital address"></div>
+        <button class="btn-primary" style="margin-top:8px;">Broadcast request</button>
+        <p style="font-size:11px;color:var(--gray-600);text-align:center;margin-top:12px;">Nearby eligible donors will be notified instantly.</p>
+      </div>
+    </section>
+
+    <!-- BLOOD BANKS -->
+    <section class="screen" id="scr-banks">
+      <div class="topbar"><h2>Blood banks</h2></div>
+      <div class="content">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;"><p style="font-weight:600;font-size:14px;">Red Cross Blood Center</p><span class="badge badge-green">Open</span></div>
+            <p style="font-size:12px;color:var(--gray-600);margin-top:4px;">MG Road, Sector 12 · 1.5 km</p>
+            <div class="divider"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <p style="font-size:12px;color:var(--gray-600);">Open until 8:00 PM</p>
+              <div style="display:flex;gap:8px;">
+                <div class="icon-circle" style="width:32px;height:32px;background:var(--gray-50);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2B2A2F" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 2 .7 3a2 2 0 0 1-.4 2.1L8 10.5a16 16 0 0 0 6 6l1.7-1.4a2 2 0 0 1 2.1-.4c1 .4 2 .6 3 .7a2 2 0 0 1 1.7 2Z"/></svg></div>
+                <div class="icon-circle" style="width:32px;height:32px;background:var(--gray-50);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2B2A2F" stroke-width="2"><path d="M3 11l19-9-9 19-2-8-8-2Z"/></svg></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;"><p style="font-weight:600;font-size:14px;">LifeLine Blood Bank</p><span class="badge badge-amber">Closes soon</span></div>
+            <p style="font-size:12px;color:var(--gray-600);margin-top:4px;">Station Road · 3.2 km</p>
+            <div class="divider"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <p style="font-size:12px;color:var(--gray-600);">Open until 6:00 PM</p>
+              <div style="display:flex;gap:8px;">
+                <div class="icon-circle" style="width:32px;height:32px;background:var(--gray-50);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2B2A2F" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 2 .7 3a2 2 0 0 1-.4 2.1L8 10.5a16 16 0 0 0 6 6l1.7-1.4a2 2 0 0 1 2.1-.4c1 .4 2 .6 3 .7a2 2 0 0 1 1.7 2Z"/></svg></div>
+                <div class="icon-circle" style="width:32px;height:32px;background:var(--gray-50);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2B2A2F" stroke-width="2"><path d="M3 11l19-9-9 19-2-8-8-2Z"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <nav class="tabbar" id="tabbar3"></nav>
+    </section>
+
+    <!-- CAMPS -->
+    <section class="screen" id="scr-camps">
+      <div class="topbar"><h2>Donation camps</h2></div>
+      <div class="content">
+        <div class="section-title" style="margin-top:6px;">Upcoming</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card" onclick="nav('scr-campdetail', true)">
+            <div style="display:flex;gap:12px;">
+              <div style="width:48px;height:48px;background:var(--red);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--white);flex-shrink:0;">
+                <span style="font-size:15px;font-weight:700;line-height:1;">24</span><span style="font-size:9px;">AUG</span>
+              </div>
+              <div>
+                <p style="font-weight:600;font-size:14px;">City Community Blood Drive</p>
+                <p style="font-size:12px;color:var(--gray-600);margin-top:2px;">Ramesh NGO · Town Hall Grounds</p>
+              </div>
+            </div>
+          </div>
+          <div class="card" onclick="nav('scr-campdetail', true)">
+            <div style="display:flex;gap:12px;">
+              <div style="width:48px;height:48px;background:var(--gray-600);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--white);flex-shrink:0;">
+                <span style="font-size:15px;font-weight:700;line-height:1;">02</span><span style="font-size:9px;">SEP</span>
+              </div>
+              <div>
+                <p style="font-weight:600;font-size:14px;">College Youth Donation Camp</p>
+                <p style="font-size:12px;color:var(--gray-600);margin-top:2px;">St. Xavier's College · Auditorium</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <nav class="tabbar" id="tabbar4"></nav>
+    </section>
+
+    <!-- CAMP DETAIL -->
+    <section class="screen" id="scr-campdetail">
+      <div class="topbar"><button class="backbtn" onclick="goBack()"><svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#2B2A2F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Camp details</h2></div>
+      <div class="content">
+        <div style="height:130px;background:var(--red-light);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="15" rx="2" stroke="#B81B2C" stroke-width="1.6"/><path d="M4 9h16M8 3v4M16 3v4" stroke="#B81B2C" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <h2 style="font-size:18px;">City Community Blood Drive</h2>
+        <p style="font-size:13px;color:var(--gray-600);margin-top:4px;">Organized by Ramesh NGO</p>
+        <div class="divider"></div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+          <p><strong>Date & time —</strong> Aug 24, 2026 · 9:00 AM – 4:00 PM</p>
+          <p><strong>Venue —</strong> Town Hall Grounds, Sector 9</p>
+          <p><strong>Appreciation —</strong> Health kit, juice, and a donation certificate for every donor</p>
+        </div>
+        <div class="divider"></div>
+        <button class="btn-primary">Register for this camp</button>
+      </div>
+    </section>
+
+    <!-- REWARDS -->
+    <section class="screen" id="scr-rewards">
+      <div class="topbar"><h2>Impact & rewards</h2></div>
+      <div class="content">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">
+          <div class="stat-box"><div class="stat-num">12</div><div class="stat-label">Total donations</div></div>
+          <div class="stat-box"><div class="stat-num">36</div><div class="stat-label">Lives helped</div></div>
+          <div class="stat-box"><div class="stat-num">1,240</div><div class="stat-label">Reward points</div></div>
+          <div class="stat-box"><div class="stat-num">3</div><div class="stat-label">Donation streak</div></div>
+        </div>
+
+        <div class="section-title" style="margin-top:0;">Donor level</div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span class="badge" style="background:var(--red-light);color:var(--red-dark);font-size:13px;padding:6px 14px;">Gold donor</span>
+            <span style="font-size:12px;color:var(--gray-600);">3 donations to Platinum</span>
+          </div>
+          <div style="height:8px;background:var(--gray-100);border-radius:6px;overflow:hidden;">
+            <div style="width:70%;height:100%;background:var(--red);"></div>
+          </div>
+        </div>
+
+        <div class="section-title">Certificates <span class="link" onclick="nav('scr-certificate', true)">View</span></div>
+        <div class="card" style="display:flex;gap:12px;align-items:center;" onclick="nav('scr-certificate', true)">
+          <div class="icon-circle" style="background:var(--red-light);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B81B2C" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+          <div><p style="font-weight:600;font-size:14px;">City Hospital Camp</p><p style="font-size:12px;color:var(--gray-600);">Issued March 2026</p></div>
+        </div>
+      </div>
+      <nav class="tabbar" id="tabbar5"></nav>
+    </section>
+
+    <!-- CERTIFICATE -->
+    <section class="screen" id="scr-certificate">
+      <div class="topbar"><button class="backbtn" onclick="goBack()"><svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#2B2A2F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Certificate</h2></div>
+      <div class="content">
+        <div style="border:2px solid var(--red-light);border-radius:var(--radius-md);padding:24px 18px;text-align:center;position:relative;">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" style="margin:0 auto 10px;"><path d="M12 2C12 2 5 10.5 5 15a7 7 0 0 0 14 0c0-4.5-7-13-7-13Z" fill="#E0293D"/></svg>
+          <p style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-600);font-weight:600;">Certificate of donation</p>
+          <h2 style="font-size:19px;margin-top:14px;">Amit Kumar</h2>
+          <p style="font-size:12px;color:var(--gray-600);margin-top:4px;">has generously donated blood, helping save up to 3 lives</p>
+          <div class="divider"></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray-600);">
+            <span>Blood group: O+</span>
+            <span>Date: 12 Mar 2026</span>
+          </div>
+          <p style="font-size:11px;color:var(--gray-600);margin-top:6px;">Verified by City Hospital Camp</p>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:20px;">
+          <button class="btn-primary">Download</button>
+          <button class="btn-secondary">Share</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="screen" id="scr-profile">
+      <div class="topbar"><h2>Profile</h2></div>
+      <div class="content">
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:20px;">
+          <div class="avatar" style="width:60px;height:60px;font-size:18px;">R</div>
+          <div>
+            <h2 style="font-size:17px;">Rahul Sharma</h2>
+            <p style="font-size:12px;color:var(--gray-600);">O+ · Kolkata</p>
+          </div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;">
+            <span style="font-size:14px;font-weight:500;">Donation history</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9B98A3" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+          <div class="divider" style="margin:0;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;">
+            <span style="font-size:14px;font-weight:500;">Availability</span>
+            <div style="width:38px;height:22px;background:var(--red);border-radius:12px;position:relative;"><div style="width:16px;height:16px;background:var(--white);border-radius:50%;position:absolute;right:3px;top:3px;"></div></div>
+          </div>
+          <div class="divider" style="margin:0;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;">
+            <span style="font-size:14px;font-weight:500;">Volunteer program</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9B98A3" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+          <div class="divider" style="margin:0;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;">
+            <span style="font-size:14px;font-weight:500;">Notifications</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9B98A3" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+          <div class="divider" style="margin:0;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;">
+            <span style="font-size:14px;font-weight:500;">Settings</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9B98A3" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+        </div>
+        <button class="btn-secondary" style="margin-top:18px;color:var(--red);border-color:var(--red-light);">Log out</button>
+      </div>
+      <nav class="tabbar" id="tabbar6"></nav>
+    </section>
+
+  </div>
+</div>
+
+<script>
+const tabScreens = ['scr-home','scr-search','scr-camps','scr-rewards','scr-profile'];
+const tabIcons = {
+  'scr-home': '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-9Z"/>',
+  'scr-search': '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  'scr-camps': '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/>',
+  'scr-rewards': '<path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm-3 2-1 5 4-2 4 2-1-5"/>',
+  'scr-profile': '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'
+};
+const tabLabels = {'scr-home':'Home','scr-search':'Search','scr-camps':'Camps','scr-rewards':'Rewards','scr-profile':'Profile'};
+
+function buildTabbar(el, activeId){
+  if(!el) return;
+  el.innerHTML = tabScreens.map(id => `
+    <button class="tab ${id===activeId?'active':''}" onclick="nav('${id}')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${tabIcons[id]}</svg>
+      ${tabLabels[id]}
+    </button>`).join('');
+}
+
+let history = ['scr-splash'];
+
+function nav(id, push){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(push){ history.push(id); } else { history = [id]; }
+  ['tabbar','tabbar2','tabbar3','tabbar4','tabbar5','tabbar6'].forEach(t => buildTabbar(document.getElementById(t), id));
+}
+
+function goBack(){
+  if(history.length > 1){ history.pop(); }
+  const prev = history[history.length-1];
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(prev).classList.add('active');
+}
+
+buildTabbar(document.getElementById('tabbar'), 'scr-home');
+</script>
+</body>
+</html>
